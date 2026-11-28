@@ -53,14 +53,14 @@ function Game({ mode, onExit }) {
     <div className="flex min-h-screen flex-col items-center gap-4 p-4 sm:gap-6">
       <button onClick={onExit} className="self-start text-lg text-sky-700 underline">← Back</button>
       {won && <Confetti />}
-      {mode === 'name' ? (
-        <img src={round.image} alt="Which car is this?" className="w-full max-w-md rounded-2xl shadow-lg" />
-      ) : (
+      {mode === 'picture' ? (
         <div className="flex max-w-full flex-wrap justify-center gap-1 text-3xl font-extrabold text-sky-800 sm:gap-2 sm:text-6xl">
           {[...round.car.name.toUpperCase()].map((ch, i) => (
             <span key={i} className="rounded-xl bg-yellow-200 px-2 py-2 shadow sm:px-3">{ch === ' ' ? '\u00a0' : ch}</span>
           ))}
         </div>
+      ) : (
+        <img src={round.image} alt="Which car is this?" className="w-full max-w-md rounded-2xl shadow-lg" />
       )}
       <div className={`grid w-full max-w-3xl gap-3 sm:grid-cols-3 sm:gap-4 ${mode === 'picture' ? 'grid-cols-2' : 'grid-cols-1'}`}>
         {choices.map((car, index) => (
@@ -71,7 +71,21 @@ function Game({ mode, onExit }) {
               won && car.name === round.car.name ? 'animate-pop border-green-500 bg-green-200' : CHOICE_BORDERS[index]
             } ${shake(car.id)}`}
           >
-            {mode === 'name' ? car.name : <img src={pictures[car.id]} alt="" className="aspect-[4/3] w-full rounded-xl object-cover" />}
+            {mode === 'picture' ? (
+              <img src={pictures[car.id]} alt="" className="aspect-[4/3] w-full rounded-xl object-cover" />
+            ) : mode === 'hints' ? (
+              <div className="flex flex-col items-center justify-center gap-1.5 sm:gap-2">
+                <div className="flex items-center justify-center gap-3">
+                  <img src={car.logo} alt={car.brand} className="h-10 max-w-20 object-contain sm:h-12 sm:max-w-24" />
+                  <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-yellow-200 text-2xl font-extrabold text-sky-800 shadow sm:h-12 sm:w-12 sm:text-3xl">
+                    {[...car.name][0].toUpperCase()}
+                  </span>
+                </div>
+                <span>{car.name}</span>
+              </div>
+            ) : (
+              car.name
+            )}
           </button>
         ))}
       </div>
@@ -91,7 +105,10 @@ function Audit({ onExit }) {
       <button onClick={onExit} className="self-start text-lg text-sky-700 underline">← Back</button>
       {CARS.map((car) => (
         <section key={car.id}>
-          <h2 className="text-xl font-bold text-sky-800">{car.name} <span className="font-mono text-sm text-gray-500">({car.id})</span></h2>
+          <h2 className="flex items-center gap-2 text-xl font-bold text-sky-800">
+            <img src={car.logo} alt={car.brand} title={car.logo} className="h-7 w-7 object-contain" />
+            {car.name} <span className="font-mono text-sm text-gray-500">({car.brand} · {car.id})</span>
+          </h2>
           <div className="flex flex-wrap gap-2">
             {car.images.map((src) => (
               <img key={src} src={src} alt={`${car.name} ${src}`} title={src} className="h-40 max-w-full rounded-lg object-contain shadow" />
@@ -117,6 +134,9 @@ export default function App() {
       >🚗 Guess the Car!</h1>
       <button onClick={() => setMode('name')} className="w-full max-w-72 rounded-2xl bg-sky-500 px-6 py-5 text-2xl font-bold text-white shadow">
         🖼️ See the car → pick the name
+      </button>
+      <button onClick={() => setMode('hints')} className="w-full max-w-72 rounded-2xl bg-violet-500 px-6 py-5 text-2xl font-bold text-white shadow">
+        🏷️ See the car → logo &amp; letter
       </button>
       <button onClick={() => setMode('picture')} className="w-full max-w-72 rounded-2xl bg-orange-500 px-6 py-5 text-2xl font-bold text-white shadow">
         🔤 Read the name → pick the car

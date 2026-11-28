@@ -29,5 +29,5 @@ https://rsinohara.github.io/car-to-letters/ from any device.
 
 ### Adding cars and pictures
 
-Add a line to `src/cars.js` (with the number of pictures) and put pictures named `1.jpg`, `2.jpg`, … in `public/cars/<id>/`. A random picture is chosen each round.
-All car photos are bundled locally and cached by the service worker for offline play. See `public/cars/ATTRIBUTION.md` for photo credits and licenses.
+Add a line to `src/cars.js` (with the number of pictures and brand name), put pictures named `1.jpg`, `2.jpg`, … in `public/cars/<id>/`, and ensure the brand logo exists in `public/logos/<brand>.svg`. A random picture is chosen each round.
+All car photos and brand logos are bundled locally and cached by the service worker for offline play. See `public/cars/ATTRIBUTION.md` and `public/logos/ATTRIBUTION.md` for credits and licenses.
