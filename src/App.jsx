@@ -11,10 +11,17 @@ const newRound = () => {
   const uniqueCars = [...new Map(CARS.map((c) => [c.name, c])).values()]
   const others = uniqueCars.filter((c) => c.name !== car.name)
   const choices = shuffle([car, ...shuffle(others).slice(0, 2)])
+  
+  // Pre-shuffle each column independently so they don't re-shuffle on re-render
+  const letterChoices = shuffle([...new Map(choices.map((car) => [car.name[0].toUpperCase(), car])).values()])
+  const brandChoices = shuffle([...new Map(choices.map((car) => [car.brand, car])).values()])
+  
   return {
     car,
     image: pickRandom(car.images),
     choices,
+    letterChoices,
+    brandChoices,
     pictures: Object.fromEntries(choices.map((c) => [c.id, pickRandom(c.images)])),
   }
 }
@@ -27,7 +34,7 @@ function Game({ mode, onExit }) {
   const [won, setWon] = useState(false)
   const [wrong, setWrong] = useState(null)
   const [selections, setSelections] = useState({})
-  const { choices, pictures } = round
+  const { choices, letterChoices, brandChoices, pictures } = round
   
   const isMultiStep = mode === 'car to letters' || mode === 'brand'
   const selectedMainCard = selections.mainCard ? CARS.find(c => c.id === selections.mainCard) : null
@@ -122,13 +129,13 @@ function Game({ mode, onExit }) {
             <div>
               <p className="mb-2 text-sm font-bold text-gray-600">Select the car:</p>
               <div className="grid gap-3 sm:gap-4">
-                {shuffle([...choices]).map((car, index) => (
+                {choices.map((car, index) => (
                   <button
                     key={`name-${car.id}-${wrong?.n ?? 0}`}
                     onClick={() => guess(car.id, 'mainCard')}
                     className={`min-w-0 h-14 sm:h-16 rounded-2xl border-4 bg-white p-2 text-lg font-bold shadow transition sm:p-3 sm:text-xl sm:hover:scale-105 flex items-center justify-center ${
                       won && car.name === round.car.name ? 'animate-pop border-green-500 bg-green-200' : CHOICE_BORDERS[index]
-                    } ${shake(car.id, 'mainCard')}`}
+                    } ${selections.mainCard === car.id ? 'ring-4 ring-offset-2 ring-sky-400' : ''} ${shake(car.id, 'mainCard')}`}
                   >
                     {car.name}
                   </button>
@@ -140,15 +147,13 @@ function Game({ mode, onExit }) {
             <div>
               <p className="mb-2 text-sm font-bold text-gray-600">First letter:</p>
               <div className="grid gap-3 sm:gap-4">
-                {shuffle(
-                  [...new Map(choices.map((car) => [car.name[0].toUpperCase(), car])).values()]
-                ).map((car, index) => (
+                {letterChoices.map((car, index) => (
                   <button
                     key={`letter-${car.id}-${wrong?.n ?? 0}`}
                     onClick={() => guess(car.id, 'letterCard')}
                     className={`min-w-0 h-14 sm:h-16 rounded-2xl border-4 bg-white p-2 text-lg font-bold shadow transition sm:p-3 sm:text-xl sm:hover:scale-105 flex items-center justify-center ${
                       won && car.name[0].toUpperCase() === round.car.name[0].toUpperCase() ? 'animate-pop border-green-500 bg-green-200' : CHOICE_BORDERS[index]
-                    } ${shake(car.id, 'letterCard')}`}
+                    } ${selections.letterCard === car.id ? 'ring-4 ring-offset-2 ring-orange-400' : ''} ${shake(car.id, 'letterCard')}`}
                   >
                     <span className="flex h-10 w-full items-center justify-center rounded-lg bg-yellow-200 text-xl font-extrabold text-sky-800 shadow sm:h-12 sm:text-2xl">
                       {[...car.name][0].toUpperCase()}
@@ -162,15 +167,13 @@ function Game({ mode, onExit }) {
             <div>
               <p className="mb-2 text-sm font-bold text-gray-600">Brand logo:</p>
               <div className="grid gap-3 sm:gap-4">
-                {shuffle(
-                  [...new Map(choices.map((car) => [car.brand, car])).values()]
-                ).map((car, index) => (
+                {brandChoices.map((car, index) => (
                   <button
                     key={`brand-${car.id}-${wrong?.n ?? 0}`}
                     onClick={() => guess(car.id, 'brandCard')}
                     className={`min-w-0 h-14 sm:h-16 rounded-2xl border-4 bg-white p-2 text-lg font-bold shadow transition sm:p-3 sm:text-xl sm:hover:scale-105 flex items-center justify-center ${
                       won && car.brand === round.car.brand ? 'animate-pop border-green-500 bg-green-200' : CHOICE_BORDERS[index]
-                    } ${shake(car.id, 'brandCard')}`}
+                    } ${selections.brandCard === car.id ? 'ring-4 ring-offset-2 ring-violet-400' : ''} ${shake(car.id, 'brandCard')}`}
                   >
                     <div className="flex h-10 w-full items-center justify-center rounded-lg bg-blue-100 p-2 sm:h-12">
                       <img src={car.logo} alt={car.brand} className="max-h-full max-w-full object-contain" />
